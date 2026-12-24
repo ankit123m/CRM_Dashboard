@@ -780,6 +780,7 @@ html{-webkit-text-size-adjust:100%}
 <dialog id="cf" aria-label="Create custom field"><header>Create Custom Field <span class="chip">Pipelines</span></header><div class="body"><div class="fr"><label for="cf-l">Field Label</label><div class="fw req"><input id="cf-l" type="text" placeholder="Enter Field Label" autocomplete="off"></div></div><p class="sub cferr" id="cf-e"></p><div class="fr"><label for="cf-t">Field Type</label><div class="fw req"><select id="cf-t"><option value="">Select</option><option>Picklist</option><option>Text</option><option>Numerical</option><option>Lookup</option><option>Formula</option><option>Date</option><option>Currency</option><option>Email</option><option>Phone</option><option>URL</option><option>Checkbox</option><option>User</option></select></div></div><div class="fr" id="cf-op" hidden><label for="cf-o">Options</label><div class="fw"><textarea id="cf-o" rows="4" placeholder="One option per line"></textarea></div></div><div class="fr" id="cf-fxr" hidden><label for="cf-fx">Formula</label><div><div class="fw"><textarea id="cf-fx" rows="3" placeholder="{Amount} * 0.18"></textarea></div><div class="sub">Use + - * / ( ) and field labels in { }.</div></div></div><div class="ckr" id="cf-ck" hidden><label><input type="checkbox" id="cf-m"> Mandatory Field</label><label><input type="checkbox" id="cf-u"> Do not allow duplicate values</label></div></div><footer><span style="flex:1"></span><button class="btn ghost" id="cf-c" type="button">Cancel</button><button class="btn ghost" id="cf-sn" type="button" style="color:var(--brand);border-color:var(--brand)">Save &amp; New</button><button class="btn" id="cf-s" type="button">Save</button></footer></dialog>
 <dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn ghost" id="dc">Cancel</button><button class="btn" id="ds">Save</button></div></dialog>
 <script id="crm-seed">window.CRM_SEED=null;</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(new RegExp('<'+'script\\b[^>]*\\bsrc=[^>]*>\\s*<'+'\\/script>','gi'),'').replace(new RegExp('<'+'base\\b[^>]*>','gi'),'').replace(new RegExp('<'+'meta\\b[^>]*http-equiv=["\']?content-security-policy[^>]*>','gi'),'');
 var $=function(i){return document.getElementById(i)};
@@ -790,7 +791,8 @@ function dm(off,day){var d=new Date();d.setHours(12);d.setDate(1);d.setMonth(d.g
 var today=new Date().toISOString().slice(0,10);
 var STG=['Qualification','Needs Analysis','Proposal','Negotiation','Won','Lost'];
 var IC={pipe:'<path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z"/>',contacts:'<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>',companies:'<path d="M5 20V4h9v16M14 9h5v11M8 8h3M8 12h3M8 16h3"/>',products:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/>',activities:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',dash:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'};
-var NAV=[['pipe','Pipelines'],['contacts','Contacts'],['companies','Companies'],['products','Products'],['activities','Activities'],['dash','Dashboard']];
+IC.leads='<path d="M4 6h16v12H4zM4 10h16M9 6v12"/>';
+var NAV=[['pipe','Pipelines'],['leads','Leads'],['contacts','Contacts'],['companies','Companies'],['activities','Activities'],['dash','Dashboard']];
 var DB={
  contacts:[{n:'Aarav Mehta',co:'Mehta Traders',ph:'98100 11223',d:dm(0,2)},{n:'Neha Sharma',co:'Sharma Interiors',ph:'98765 43210',d:dm(1,12)},{n:'Rohit Yadav',co:'Yadav Logistics',ph:'99110 55667',d:dm(1,20)}],
  companies:[{n:'Mehta Traders',city:'Gurugram',ph:'0124 400 1122'},{n:'Sharma Interiors',city:'Delhi',ph:'011 4000 1234'},{n:'Yadav Logistics',city:'Sohna',ph:'0124 400 7788'}],
@@ -866,7 +868,7 @@ function table(p){if(p==='contacts')return cpage();if(p==='companies')return cmp
   (l.length?l.map(function(x){return '<tr>'+c.cols.map(function(k){var v=x[0][k[1]];return '<td>'+esc(k[1]==='pr'?inr(v):v)+'</td>'}).join('')+'<td style="white-space:nowrap">'+(p==='activities'?'<button class="btn ghost sm" data-tg="'+x[1]+'">'+(x[0].st==='Done'?'Reopen':'Mark done')+'</button> ':'')+'<button class="btn ghost sm" data-del="'+x[1]+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="9">Nothing here yet. Use the button above to add one.</td></tr>')+'</tbody></table></div>';
 }
 function side(){$('side').innerHTML=NAV.map(function(n){return '<button data-p="'+n[0]+'" class="'+(n[0]===page?'on':'')+'"><svg viewBox="0 0 24 24">'+IC[n[0]]+'</svg>'+n[1]+'</button>'}).join('')}
-function render(){if(typeof vdRender==='function'&&$('vd')&&$('vd').open)setTimeout(vdRender,0);side();$('main').innerHTML=page==='dash'?dash():page==='pipe'?pipe():table(page);$('main').classList.toggle('pm',page==='pipe'&&dv===null);$('main').classList.toggle('am',page==='activities')}
+function render(){if(typeof vdRender==='function'&&$('vd')&&$('vd').open)setTimeout(vdRender,0);side();$('main').innerHTML=page==='dash'?dash():page==='pipe'?pipe():page==='leads'?leadsPage():table(page);$('main').classList.toggle('pm',page==='pipe'&&dv===null);$('main').classList.toggle('am',page==='activities')}
 function dlg(title,body,fn,lab){$('dt').textContent=title;$('db').innerHTML=body;$('ds').textContent=lab||'Save';$('ds').className='btn'+(/Delete|Bin/.test(lab||'')?' danger':'');$('ds').onclick=function(){if(fn()!==false)$('dlg').close()};$('dlg').showModal()}
 function fields(form){return form.map(function(f){var id='f-'+f[0];return '<label for="'+id+'">'+f[1]+'</label>'+(Array.isArray(f[2])?'<select id="'+id+'">'+f[2].map(function(o){return '<option>'+o+'</option>'}).join('')+'</select>':'<input id="'+id+'" type="'+(f[2]||'text')+'"'+(f[2]==='date'?' value="'+today+'"':'')+'>')}).join('')}
 function read(form,base){var o=Object.assign({},base);form.forEach(function(f){var v=$('f-'+f[0]).value.trim();o[f[0]]=f[2]==='number'?Number(v)||0:v});return o}
@@ -889,7 +891,7 @@ function openDeal0(ei){
  var ico={co:'<svg viewBox="0 0 24 24"><path d="M5 20V4h9v16M14 9h5v11M8 8h3M8 12h3M8 16h3"/></svg>',ct:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/></svg>'};
  var R=function(id,lab,inner,key){return '<div class="fr"'+(key?' data-key="'+key+'"':'')+(key&&offF.indexOf(key)>-1?' hidden':'')+'><label for="'+id+'">'+lab+'</label>'+inner+'</div>'};
  var opts=function(a){return a.map(function(x){return '<option value="'+esc(x.n)+'">'}).join('')};
- var cf=[['co','Company'],['v','Amount'],['desc','Description'],['prods','Products']];
+ var cf=[['co','Company'],['v','Amount'],['desc','Description']];
  $('dbody').innerHTML=
   '<div class="sec">Deal Information<div style="display:flex;align-items:center;gap:12px;font-weight:400;font-size:14px">Owner'+ownPill('d-own')+'</div></div>'
  +'<div id="d-cust" class="cust" hidden>Show fields: '+cf.map(function(f){return '<label><input type="checkbox" data-f="'+f[0]+'"'+(offF.indexOf(f[0])<0?' checked':'')+'>'+f[1]+'</label>'}).join('')+'</div>'
@@ -900,11 +902,11 @@ function openDeal0(ei){
  +R('d-v','Amount','<div class="fw"><input id="d-v" type="number" min="0"><span class="rs">₹</span></div>','v')
  +R('d-d','Closing Date','<div class="fw req"><input id="d-d" type="date"></div>')
  +R('d-desc','Description','<div class="fw"><textarea id="d-desc" rows="3" placeholder="A few words about this deal"></textarea></div>','desc')
- +'<div data-key="prods"'+(offF.indexOf('prods')>-1?' hidden':'')+'><button class="prod" id="d-pb" type="button">+ Products</button><div id="d-ap" hidden><h3 class="aph">Associated Products</h3><div class="wrap2"><table class="apt"><thead><tr><th>Product</th><th>List Price (₹)</th><th>Quantity</th><th>Discount (%)</th><th>Total (₹)</th><th></th></tr></thead><tbody id="d-ar"></tbody></table></div><div class="ps"><div class="pdd" id="d-pdd" hidden><div class="fw"><input id="d-psq" type="search" placeholder="Search" aria-label="Search products" autocomplete="off"></div><ul id="d-pls"></ul><button class="link" id="d-np" type="button" style="display:block;padding:8px 12px">+ New Product</button></div><div class="fw"><input id="d-ps" readonly placeholder="Search Product" aria-label="Add product" autocomplete="off"></div></div></div></div>'
+ +'<div data-key="prods" hidden><button class="prod" id="d-pb" type="button">+ Products</button><div id="d-ap" hidden><h3 class="aph">Associated Products</h3><div class="wrap2"><table class="apt"><thead><tr><th>Product</th><th>List Price (₹)</th><th>Quantity</th><th>Discount (%)</th><th>Total (₹)</th><th></th></tr></thead><tbody id="d-ar"></tbody></table></div><div class="ps"><div class="pdd" id="d-pdd" hidden><div class="fw"><input id="d-psq" type="search" placeholder="Search" aria-label="Search products" autocomplete="off"></div><ul id="d-pls"></ul><button class="link" id="d-np" type="button" style="display:block;padding:8px 12px">+ New Product</button></div><div class="fw"><input id="d-ps" readonly placeholder="Search Product" aria-label="Add product" autocomplete="off"></div></div></div></div>'
  +'<datalist id="dl-co">'+opts(DB.companies)+'</datalist><datalist id="dl-ct">'+opts(DB.contacts)+'</datalist>';
  editI=ei===undefined?-1:ei;lines=[];$('deal').querySelector('header').textContent=editI>-1?'Edit Deal':'Create Deal';applyLay(editI>-1?DB.deals[editI]:{});
  if(editI>-1){var d=DB.deals[editI],o=$('d-own');
-  $('d-n').value=d.n||'';$('d-co').value=d.co||'';$('d-ct').value=d.ct||'';$('d-s').value=d.s;$('d-v').value=d.v||'';$('d-d').value=d.d||'';$('d-desc').value=d.desc||'';
+  $('d-n').value=d.n||'';$('d-co').value=d.co||'';$('d-ct').value=d.ct||'';try{var PHF=FDa(DB.lay.c);Object.keys(PHF).forEach(function(k){var el=$('d-'+k);if(el&&PHF[k][1]==='Phone'&&!el.value)el.value=d.ph||''})}catch(e){}$('d-s').value=d.s;$('d-v').value=d.v||'';$('d-d').value=d.d||'';$('d-desc').value=d.desc||'';
   if(d.owner&&d.owner!==o.value){o.value=d.owner;o.dispatchEvent(new Event('input',{bubbles:true}))}
   lines=(d.items||[]).map(function(l){return Object.assign({},l)});
   if(lines.length){$('d-pb').hidden=true;$('d-ap').hidden=false;renderLines();$('d-v').value=d.v||''}}
@@ -1088,7 +1090,7 @@ function renderPV(foc){var d=DB.deals[pvi];if(!d){$('pv').close();return}
  var tags=d.tags||[],notes=d.notes||[],info,nts;
  info='<h3 class="pvh">Related To</h3><p>'+esc(d.ct||'—')+(d.co?' · '+esc(d.co):'')+'</p><h3 class="pvh">Tags</h3><div>'+tags.map(function(t,i){return '<span class="chip2">'+esc(t)+'<button type="button" class="x" data-rt="'+i+'" aria-label="Remove tag '+esc(t)+'">×</button></span>'}).join('')+'<input id="pv-tg" class="tgin" placeholder="+ Tag" aria-label="Add tag" autocomplete="off"></div><h3 class="pvh">Description</h3><p>'+esc(d.desc||'—')+'</p>'+cfHtml(d)+'<p class="sub" style="margin-top:18px">Last Modified on <b>'+fmtMod(d.mod)+'</b></p>';
  nts='<h3 class="pvh">Add a note</h3><textarea id="pv-nt" rows="3" aria-label="Note"></textarea><div style="margin:8px 0 14px"><button class="btn sm" type="button" data-an="1">Save note</button></div>'+(notes.length?notes.map(function(n){return '<div class="nt"><div>'+esc(n.t)+'</div><div class="sub">'+fmtMod(n.ts)+'</div></div>'}).reverse().join(''):'<p class="sub">No notes yet.</p>');
- $('pvc').innerHTML='<div class="pvt"><div><h2 class="pvn">'+esc(d.n)+' <span class="sub">· '+inr(d.v)+'</span></h2><dl class="pvm"><dt>Owner</dt><dd><input class="oin2" id="pv-own" list="dl-owners" value="'+esc(d.owner||ME())+'" aria-label="Owner" style="width:100%"></dd><dt>Closing Date</dt><dd>'+fmtDate(d.d)+'</dd><dt>Pipeline</dt><dd>Sales Pipeline</dd></dl></div><div class="row"><button class="btn ghost sm" type="button" data-pve="1">Edit</button><button class="btn ghost sm" type="button" data-pvx="1" aria-label="Close preview">×</button></div></div>'
+ $('pvc').innerHTML='<div class="pvt"><div><h2 class="pvn">'+esc(d.n)+' <span class="sub">· '+inr(d.v)+'</span></h2><dl class="pvm"><dt>Owner</dt><dd><input class="oin2" id="pv-own" list="dl-owners" value="'+esc(d.owner||ME())+'" aria-label="Owner" style="width:100%"></dd><dt>Closing Date</dt><dd>'+fmtDate(d.d)+'</dd><dt>Pipeline</dt><dd>'+esc((DB.pipes.filter(function(p){return p.id===(d.pl||DB.pipes[0].id)})[0]||{}).n||'')+'</dd></dl></div><div class="row"><button class="btn ghost sm" type="button" data-pve="1">Edit</button><button class="btn ghost sm" type="button" data-pvx="1" aria-label="Close preview">×</button></div></div>'
  +'<select id="pv-st" class="stpill" aria-label="Stage">'+STG.map(function(s){return '<option value="'+esc(s)+'"'+(s===d.s?' selected':'')+'>'+esc(lab(s))+'</option>'}).join('')+'</select>'
  +'<div class="tabs" role="tablist"><button role="tab" type="button" data-tab="info" aria-selected="'+(pvTab==='info')+'">Information</button><button role="tab" type="button" data-tab="notes" aria-selected="'+(pvTab==='notes')+'">Notes</button></div><div class="pvbody">'+(pvTab==='info'?info:nts)+'</div>';
  if(foc&&$(foc))$(foc).focus()}
@@ -1112,7 +1114,7 @@ function openKebab(btn){var it=function(a,g,t){return '<button class="it" role="
  $('menu').style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';$('menu').style.top=(r.bottom+4)+'px';$('menu').querySelector('.it').focus()}
 var XF=[['n','Deal Name'],['owner','Deal Owner'],['co','Company Name'],['ct','Contact Name'],['s','Stage'],['v','Amount'],['d','Closing Date'],['tags','Tag'],['desc','Description'],['mod','Modified Time'],['pipe','Pipeline']];
 var XV=['n','co','ct','s','v','d','owner','tags','desc'],xSel=['n'];
-function xv(d,k){return k==='tags'?(d.tags||[]).join('; '):k==='s'?lab(d.s):k==='mod'?(d.mod?new Date(d.mod).toLocaleString():''):k==='pipe'?'Sales Pipeline':k==='owner'?(d.owner||ME()):d[k]}
+function xv(d,k){return k==='tags'?(d.tags||[]).join('; '):k==='s'?lab(d.s):k==='mod'?(d.mod?new Date(d.mod).toLocaleString():''):k==='pipe'?((DB.pipes.filter(function(p){return p.id===(d.pl||DB.pipes[0].id)})[0]||{}).n||''):k==='owner'?(d.owner||ME()):d[k]}
 function xl(){var q=$('ex-s').value.toLowerCase();$('ex-l').innerHTML=XF.filter(function(f){return f[1].toLowerCase().indexOf(q)>-1}).map(function(f){return '<label><input type="checkbox" data-x="'+f[0]+'"'+(xSel.indexOf(f[0])>-1?' checked':'')+(f[0]==='n'?' disabled':'')+'>'+f[1]+'</label>'}).join('')||'<p class="sub">No fields found</p>'}
 function openEx(){xSel=['n'];$('ex-m').value='view';$('ex-pk').hidden=true;$('ex-s').value='';xl();$('ex').showModal()}
 $('ex-s').oninput=xl;
@@ -1137,7 +1139,7 @@ function kebAct(a){
  if(a==='tour')dlg('Take a Tour','<p style="margin:0 0 8px">Use <b>Add deal</b> to create a deal, or the ⋮ on a stage to add stages and automation.</p><p class="sub" style="margin:0">Tick deals to change owner, tag, move or delete them in bulk. The eye icon opens a quick preview.</p>',function(){},'Got it')}
 
 var BI=['n','co','ct','s','v','d','desc'];
-var FB={n:['Deal Name','Single Line',1],co:['Company Name','Lookup'],ct:['Contact Name','Lookup',1],s:['Stage','Single Select',1],v:['Amount','Currency'],d:['Closing Date','Date Picker',1],desc:['Description','Multi-line (Large)'],type:['Type','Picklist',0,['Existing Business','New Business']],prob:['Probability (%)','Numerical'],rev:['Expected Revenue','Currency'],next:['Next Step','Single Line'],lead:['Lead Source','Picklist',0,['Advertisement','Cold Call','Web','Referral']],vend:['Vendor Name','Lookup']};
+var FB={n:['Deal Name','Single Line',1],co:['Company Name','Lookup'],ct:['Contact Name','Lookup'],s:['Stage','Single Select',1],v:['Amount','Currency'],d:['Closing Date','Date Picker',1],desc:['Description','Multi-line (Large)'],type:['Type','Picklist',0,['Existing Business','New Business']],prob:['Probability (%)','Numerical'],rev:['Expected Revenue','Currency'],next:['Next Step','Single Line'],lead:['Lead Source','Picklist',0,['Advertisement','Cold Call','Web','Referral']],vend:['Vendor Name','Lookup']};
 var TI={Numerical:'number',Currency:'number','Date Picker':'date',Date:'date',Email:'email',Phone:'tel',URL:'url'};
 DB.lay=DB.lay||{a:['n','co','ct','s','v','d','desc'],b:[],p:true,c:[]};
 if(!DB.vvDone){DB.vvDone=1;if(DB.lay.a.indexOf('vend')<0&&(DB.lay.b||[]).indexOf('vend')<0){var vci=DB.lay.a.indexOf('co');DB.lay.a.splice(vci>-1?vci+1:DB.lay.a.length,0,'vend')}}
@@ -1181,25 +1183,25 @@ function applyLay(v){var L=DB.lay,F=FDa(L.c),all=L.a.concat(L.b);
  if(!v){v={};document.querySelectorAll('#dbody .xr [id]').forEach(function(i){v[i.id.slice(2)]=i.type==='checkbox'?i.checked:i.value})}
  document.querySelectorAll('#dbody .xr').forEach(function(r){r.remove()});
  offF=['co','v','desc'].filter(function(k){return all.indexOf(k)<0});if(!L.p)offF.push('prods');
- document.querySelectorAll('#dbody [data-key]').forEach(function(r){r.hidden=offF.indexOf(r.dataset.key)>-1});
+ document.querySelectorAll('#dbody [data-key]').forEach(function(r){r.hidden=offF.indexOf(r.dataset.key)>-1||r.dataset.key==='prods'});
  var pr=document.querySelector('#dbody [data-key="prods"]'),put=function(k){
   if(BI.indexOf(k)>-1){var el=$('d-'+k);if(el)pr.parentNode.insertBefore(el.closest('.fr'),pr)}
   else if(F[k])pr.insertAdjacentHTML('beforebegin','<div class="fr xr"><label for="d-'+k+'">'+esc(F[k][0])+'</label>'+xin(k,F[k],v[k])+'</div>')};
  L.a.forEach(put);
  if(L.b.length){pr.insertAdjacentHTML('beforebegin','<div class="sec xr" style="margin-top:20px">Additional Information</div>');L.b.forEach(put)}setTimeout(calcF,0)}
 var ed=null,dk=null;
-function openEF(){var L=DB.lay;ed={a:L.a.slice(),b:L.b.slice(),p:L.p,c:L.c.map(function(c){return Object.assign({},c)}),pm:false,km:null};efr();$('ef').showModal()}
-function efRow(k,F,add){var f=F[k],cu=add&&k.slice(0,2)==='c_';return '<div class="fi" draggable="true" '+(add?'data-add="':'data-k="')+k+'"><span class="gr">⋮⋮</span><span class="fn'+(f[2]?' rq':'')+'">'+esc(f[0])+'</span><span class="ft">'+esc(f[1])+'</span>'+(!add&&!f[2]?'<button class="rmv" type="button" data-rm="'+k+'" aria-label="Remove '+esc(f[0])+'">−</button>':'')+(cu?'<button class="kdot" type="button" data-km="'+k+'" aria-label="Field options">⋮</button>'+(ed.km===k?'<div class="pop"><button class="kdel" type="button" data-del="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete</button></div>':''):'')+'</div>'}
-function efr0(){var F=FDa(ed.c),un=Object.keys(F).filter(function(k){return ed.a.indexOf(k)<0&&ed.b.indexOf(k)<0}),r=function(k){return efRow(k,F)};
+function openEF(){var L=DB.lay;try{$('ef').querySelector('.chip').textContent=curP().n}catch(e){}ed={a:L.a.slice(),b:L.b.slice(),p:L.p,c:L.c.map(function(c){return Object.assign({},c)}),pm:false,km:null,hid:(L.hid||[]).slice()};efr();$('ef').showModal()}
+function efRow(k,F,add){var f=F[k],cu=add&&k.slice(0,2)==='c_';return '<div class="fi" draggable="true" '+(add?'data-add="':'data-k="')+k+'"><span class="gr">⋮⋮</span><span class="fn'+(f[2]?' rq':'')+'">'+esc(f[0])+'</span><span class="ft">'+esc(f[1])+'</span>'+(add?'<button class="rmv" type="button" data-rmu="'+k+'" aria-label="Remove '+esc(f[0])+'">−</button>':'')+(!add&&!f[2]?'<button class="rmv" type="button" data-rm="'+k+'" aria-label="Remove '+esc(f[0])+'">−</button>':'')+(cu?'<button class="kdot" type="button" data-km="'+k+'" aria-label="Field options">⋮</button>'+(ed.km===k?'<div class="pop"><button class="kdel" type="button" data-del="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete</button></div>':''):'')+'</div>'}
+function efr0(){var F=FDa(ed.c),un=Object.keys(F).filter(function(k){return ed.a.indexOf(k)<0&&ed.b.indexOf(k)<0&&(ed.hid||[]).indexOf(k)<0}),r=function(k){return efRow(k,F)};
  $('ef-n').innerHTML='● Used Custom Fields: <b>'+ed.c.filter(function(c){return ed.a.indexOf(c.k)>-1||ed.b.indexOf(c.k)>-1}).length+'/25</b>';$('efb').innerHTML='<div class="efg"><div><h3 class="aph" style="margin-top:0">Deal Information</h3><div class="zn" data-zone="a">'+ed.a.map(r).join('')+'</div><h3 class="aph">Additional Information</h3><div class="zn dz" data-zone="b">'+(ed.b.length?ed.b.map(r).join(''):'<span class="sub">Drag and Drop fields here</span>')+'</div>'
- +'<div class="ph"><h3 class="aph" style="margin:0">Associated Products</h3>'+(ed.p?'<button class="dots" id="ef-sm" type="button" aria-label="Section options">⋮</button>':'')+(ed.pm?'<div class="pop"><button class="link" type="button" data-rmp="1">⊖ Remove Section</button></div>':'')+'</div>'
- +(ed.p?'<div class="wrap2"><table class="apt"><thead><tr><th>Product</th><th>List Price</th><th>Quantity</th><th>Discount (%)</th><th>Total</th></tr></thead></table></div>':'<button class="link" type="button" data-addp="1" style="margin-top:8px">+ Add Associated Products section</button>')
- +'</div><div><button class="btn ghost sm" id="ef-cf" type="button" style="color:var(--brand);border-color:var(--brand)">+ Custom Field</button><h3 class="aph">Unused Fields</h3><div class="zn" data-zone="u">'+(un.length?un.map(function(k){return efRow(k,F,1)}).join(''):'<span class="sub">No unused fields</span>')+'</div></div></div>'}
+ +'</div><div><button class="btn ghost sm" id="ef-cf" type="button" style="color:var(--brand);border-color:var(--brand)">+ Custom Field</button><h3 class="aph">Unused Fields</h3>'+((ed.hid||[]).length?'<button class="link" type="button" id="ef-rest" style="margin:0 0 6px">Restore hidden fields ('+ed.hid.length+')</button>':'')+'<div class="zn" data-zone="u">'+(un.length?un.map(function(k){return efRow(k,F,1)}).join(''):'<span class="sub">No unused fields</span>')+'</div></div></div>'}
 $('ef').onclick=function(e){var t=e.target;
  if(t.id==='ef-c'){this.close();return}
- if(t.id==='ef-s'){var gone=DB.lay.c.filter(function(o){return !ed.c.some(function(n){return n.k===o.k})});DB.deals.forEach(function(d){gone.forEach(function(g){delete d[g.k]})});DB.lay={a:ed.a,b:ed.b,p:ed.p,c:ed.c};save();this.close();if($('deal').open)applyLay();toast('Deal fields updated');return}
+ if(t.id==='ef-s'){var gone=DB.lay.c.filter(function(o){return !ed.c.some(function(n){return n.k===o.k})});DB.deals.forEach(function(d){gone.forEach(function(g){delete d[g.k]})});DB.lay={a:ed.a,b:ed.b,p:ed.p,c:ed.c,hid:ed.hid||[]};save();this.close();if($('deal').open)applyLay();toast('Deal fields updated');return}
  if(t.id==='ef-cf'){openCF();return}
- var b=t.closest('[data-rm]');if(b){var k=b.dataset.rm;ed.a=ed.a.filter(function(x){return x!==k});ed.b=ed.b.filter(function(x){return x!==k});efr();return}
+ if(t.id==='ef-rest'){ed.hid=[];efr();return}
+  var ru=t.closest('[data-rmu]');if(ru){var rk=ru.dataset.rmu;if(rk.slice(0,2)==='c_'){ed.c=ed.c.filter(function(x){return x.k!==rk});ed.a=ed.a.filter(function(x){return x!==rk});ed.b=ed.b.filter(function(x){return x!==rk})}else{ed.hid=(ed.hid||[]).concat([rk])}ed.km=null;efr();return}
+  var b=t.closest('[data-rm]');if(b){var k=b.dataset.rm;ed.a=ed.a.filter(function(x){return x!==k});ed.b=ed.b.filter(function(x){return x!==k});efr();return}
  var km=t.closest('[data-km]'),dl=t.closest('[data-del]');
  if(dl){var dk2=dl.dataset.del;ed.c=ed.c.filter(function(x){return x.k!==dk2});ed.a=ed.a.filter(function(x){return x!==dk2});ed.b=ed.b.filter(function(x){return x!==dk2});ed.km=null;efr();return}
  if(km){ed.km=ed.km===km.dataset.km?null:km.dataset.km;efr();return}
@@ -1371,7 +1373,7 @@ function openAct(k,di){actK=k;actD=di===undefined?-1:Number(di);if(k==='contact'
  var R=function(id,lab,inner,key){return '<div class="fr"'+(key?' data-fk="'+key+'"':'')+'><label for="'+id+'">'+lab+'</label>'+inner+'</div>'};
  var C=function(id,lab,key,chk){return '<div class="fr" data-fk="'+key+'"><span></span><div><label class="ck" for="'+id+'"><input class="cb" type="checkbox" id="'+id+'"'+(chk?' checked':'')+'> '+lab+'</label></div></div>'};
  var F=function(id,type,ph,v,list,req){return '<div class="fw'+(req?' req':'')+'"><input id="'+id+'" type="'+(type||'text')+'" autocomplete="off"'+(list?' list="'+list+'"':'')+(ph?' placeholder="'+ph+'"':'')+(v?' value="'+esc(v)+'"':'')+'></div>'};
- var rel=R('a-rel','Related To','<div class="rl"><div class="rl-h"><select id="a-rty" aria-label="Module"><option value="deal">Pipelines › Sales Pipeline</option><option value="contact">Contacts</option><option value="company">Companies</option><option value="product">Products</option></select>'+F('a-rel','text','Search',d?d.n:'')+'</div><div class="rl-l" id="a-rll" hidden></div></div>','rel');
+ var rel=R('a-rel','Related To','<div class="rl"><div class="rl-h"><select id="a-rty" aria-label="Module"><option value="deal">Pipelines › '+curP().n+'</option><option value="contact">Contacts</option><option value="company">Companies</option><option value="product">Products</option></select>'+F('a-rel','text','Search',d?d.n:'')+'</div><div class="rl-l" id="a-rll" hidden></div></div>','rel');
  var desc=R('a-desc','Description','<div class="fw"><textarea id="a-desc" rows="2" placeholder="A few words about this '+k+'"></textarea></div>','desc');
  var body;
  if(k==='task')body=R('a-n','Task Name',F('a-n','text','','','',1),'n')+R('a-due','Due Date',F('a-due','date','','','',1),'due')+C('a-rep','Repeat','rep')+C('a-rem','Reminder','rem')+rel+desc+C('a-pri','Mark as High Priority','pri')+C('a-done','Mark as completed','done');
@@ -2526,9 +2528,10 @@ function pwBind(d){
  d.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'&&PW.step>0){e.preventDefault();pwNext()}})}
 /* sidebar menu + routing */
 function pMenu(btn,id){var old=document.querySelector('.pmenu');if(old)old.remove();var r=btn.getBoundingClientRect(),m=document.createElement('div');m.className='pmenu';m.setAttribute('role','menu');m.style.cssText='left:'+Math.min(r.left,innerWidth-170)+'px;top:'+(r.bottom+4)+'px';
- m.innerHTML='<button type="button" role="menuitem" data-pa="ren">Rename</button><button type="button" role="menuitem" data-pa="del" class="red">Delete</button>';document.body.appendChild(m);
+ m.innerHTML='<button type="button" role="menuitem" data-pa="ren">Rename</button><button type="button" role="menuitem" data-pa="stg">Stage from column</button><button type="button" role="menuitem" data-pa="del" class="red">Delete</button>';document.body.appendChild(m);
  var p=DB.pipes.filter(function(x){return x.id===id})[0];
  m.onclick=function(e){var a=e.target.dataset.pa;m.remove();if(a==='ren')dlg('Rename pipeline','<label for="f-pn">Pipeline name</label><input id="f-pn" value="'+esc(p.n)+'" maxlength="60"><div id="f-perr" class="sub" style="color:var(--bad)"></div>',function(){var n=$('f-pn').value.trim();if(!n||DB.pipes.some(function(x){return x!==p&&x.n.toLowerCase()===n.toLowerCase()})){$('f-perr').textContent=n?'A pipeline with this name already exists.':'Enter a name.';return false}p.n=n;save();render()});
+  if(a==='stg')ldStageColDialog(id);
   if(a==='del'){if(DB.pipes.length<2){toast('You need at least one pipeline.');return}var n=DB.deals.filter(function(d){return (d.pl||DB.pipes[0].id)===id}).length;
    dlg('Delete pipeline','<p style="margin:0 0 8px">Delete <b>'+esc(p.n)+'</b>?'+(n?' Its '+n+' deal'+(n>1?'s':'')+' will be deleted too.':'')+'</p>',function(){var first=DB.pipes[0].id;DB.deals=DB.deals.filter(function(d){return (d.pl||first)!==id});DB.pipes=DB.pipes.filter(function(x){return x.id!==id});if(DB.pa===id)DB.pa=DB.pipes[0].id;STG=DB.stg=curP().stg;save();render()},'Delete')}};
  setTimeout(function(){document.addEventListener('click',function f(ev){if(!m.contains(ev.target))m.remove();document.removeEventListener('click',f,true)},true)},0)}
@@ -3001,6 +3004,345 @@ $('sa2').addEventListener('click',function(e){var b=e.target.closest('[data-sa]'
 $('sa2').addEventListener('input',function(e){if(e.target.id==='sf-n')SA2.x.n=e.target.value.trim()});
 $('sa2').addEventListener('change',function(e){if(e.target.id==='sf-f'){saSync();saF2()}});
 
+// ---------- Leads (Meta lead sheet) ----------
+IC.leads='<path d="M4 6h16v12H4zM4 10h16M9 6v12"/>';
+var LD_STAGES=['New','Follow-up','Missed','Contacted','Won','Lost','Junk'];
+var ldQ='';
+if(!DB.leads)DB.leads=[];
+function ldDefaultStage(l){var r=(l.remark||'').toLowerCase();
+ if(/junk|wrong number/.test(r))return 'Junk';
+ if(/purchased/.test(r))return 'Lost';
+ if(l.contacted!=='YES')return 'Missed';
+ if(/not picking|didnt pick|dint pick|couldn|connect|rescheduled|will call|following up|schedule|coversation|conversation|quote/.test(r))return 'Follow-up';
+ return 'Contacted'}
+function ldDue(l){return !!l.followUp&&l.followUp<=new Date().toLocaleDateString('en-CA')&&['Won','Lost','Junk'].indexOf(l.stage)<0}
+function ldPick(el){var f=el.files[0];if(!f)return;var r=new FileReader();
+ if(/\.xls[x]?$/i.test(f.name)){r.onload=function(){if(typeof XLSX==='undefined'){alert('Excel reading needs an internet connection. Save the file as CSV and choose CSV instead.');return}var wb=XLSX.read(r.result,{type:'array'});ldImport(XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]))};r.readAsArrayBuffer(f)}
+ else{r.onload=function(){ldImport(String(r.result||''))};r.readAsText(f)}
+ el.value=''}
+function ldImport(text){
+ var rows=parseCSV(text.replace(/^\uFEFF/,''));
+ if(rows.length<2){toast('The file needs a header row and lead rows.');return}
+ var h=rows[0].map(function(x){return String(x).trim().toLowerCase()});
+ var at=function(re){return h.findIndex(function(x){return re.test(x)})};
+ var c={id:at(/^lead id/),name:at(/^name/),camp:at(/campaign/),created:at(/^created/),phone:at(/^phone/),remark:at(/remark/),cont:at(/^contacted/),note:at(/notes$/)};
+ if(c.name<0){ldAutoImport(rows);return}
+ var old={};(DB.leads||[]).forEach(function(l){old[l.id]=l});
+ var out=[],skipped=0;
+ rows.slice(1).forEach(function(r){
+  var g=function(i){return i>=0?String(r[i]||'').trim():''};
+  var name=g(c.name);
+  if(!name||/dummy|test lead/i.test(name)){skipped++;return}
+  var id=g(c.id)||('row'+(out.length+1));
+  var l={id:id,name:name,campaign:g(c.camp),created:g(c.created),phone:g(c.phone).replace(/^p:\s*/i,'').replace(/\D/g,''),remark:g(c.remark),contacted:/^yes/i.test(g(c.cont))?'YES':'NO'};
+  var p=old[id]||{};
+  l.stage=p.stage||ldDefaultStage(l);
+  l.followUp=p.followUp||'';
+  l.orderValue=p.orderValue||'';
+  l.notes=p.notes||g(c.note);
+  out.push(l)});
+ DB.leads=out;var nm=ldSyncAll();save();render();
+ toast('Imported '+out.length+' leads'+(skipped?' ('+skipped+' test or blank rows skipped)':'')+(nm.length?'. No matching pipeline stage for: '+nm.join(', '):''))}
+var ldPend=null;
+function ldMapDialog(rows){ldPend=rows;var h=rows.length?rows[0].map(function(x){return String(x).trim()}):[];
+ var guess=function(re){return h.findIndex(function(x){return re.test(x.toLowerCase())})};
+ var opt=function(sel,none){return (none?'<option value="">(none)</option>':'')+h.map(function(x,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(x||'(blank)')+'</option>'}).join('')};
+ var row=function(label,id,sel,none){return '<label style="display:block;margin:10px 0 3px;color:var(--mute);font-size:12px">'+label+'</label><select id="'+id+'" style="width:100%">'+opt(sel,none)+'</select>'};
+ var nm=guess(/name/);
+ dlg('Map your columns','<p class="sub" style="margin:0 0 4px">'+(rows.length-1)+' row(s) found. Choose the column with the name. Every other column is kept in the deal description.</p>'
+  +row('Name column (required)','ldm-n',nm<0?0:nm,false)
+  +row('Stage column (optional, values must match the pipeline stage names)','ldm-s',guess(/stage/),true)
+  +row('Phone column (optional)','ldm-p',guess(/phone/),true),
+  function(){var n=document.getElementById('ldm-n').value;if(n===''){toast('Choose the name column.');return false}
+   ldMapApply({n:n,s:document.getElementById('ldm-s').value,p:document.getElementById('ldm-p').value});return true},'Import')}
+function ldMapApply(m){var rows=ldPend||[],p=curP(),add=0,skip=0;if(rows.length<2)return;var h=rows[0].map(function(x){return String(x).trim()});
+ var names={};DB.deals.forEach(function(d){if((d.pl||DB.pipes[0].id)===p.id)names[String(d.n).toLowerCase()]=1});
+ var col=function(v){return v===''||v==null?-1:+v};
+ rows.slice(1).forEach(function(r){var g=function(i){return i<0?'':String(r[i]||'').trim()};
+  var name=g(col(m.n));if(!name){skip++;return}
+  if(names[name.toLowerCase()]){skip++;return}names[name.toLowerCase()]=1;
+  var sv=g(col(m.s)).toLowerCase().replace(/[^a-z]/g,'');
+  var exact=(p.stg||[]).filter(function(x){return String(x).toLowerCase().replace(/[^a-z]/g,'')===sv&&sv})[0];
+  var st=exact||ldStageIn(p,g(col(m.s)));
+  var used=[col(m.n),col(m.s),col(m.p)];
+  var extra=h.map(function(k,i){var v=g(i);return (v&&used.indexOf(i)<0)?(k+': '+v):''}).filter(Boolean).join('; ');
+  var d={n:name,co:'',ct:g(col(m.p)),v:0,s:st,d:'',desc:extra,owner:ME(),prods:[],items:[],vend:'',cr:Date.now(),mod:Date.now(),pl:p.id};
+  if(isFin(st))d.d=today;DB.deals.push(d);stageLog(d);add++});
+ ldPend=null;save();render();toast('Imported '+add+' deal(s) into '+p.n+(skip?' ('+skip+' skipped: blank or already in this pipeline)':''))}
+function ldFiltered(){var q=(ldQ||'').trim().toLowerCase();return (DB.leads||[]).filter(function(l){return !q||(l.name+' '+l.phone+' '+l.remark+' '+l.notes).toLowerCase().indexOf(q)>-1})}
+function ldRows(){var list=ldFiltered();
+ if(!list.length)return '<tr><td colspan="10" class="empty">No leads yet. Click "Import sheet CSV".</td></tr>';
+ return list.map(function(l){var od=ldDue(l);var id=esc(l.id);
+  return '<tr><td><b>'+esc(l.name)+'</b></td>'
+  +'<td>'+(l.phone?'+'+esc(l.phone)+' <a class="link" href="https://wa.me/'+esc(l.phone)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</td>'
+  +'<td>'+esc(l.campaign)+'</td><td>'+esc(l.created)+'</td><td>'+esc(l.remark)+'</td><td>'+esc(l.contacted)+'</td>'
+  +'<td><select onchange="ldSet(\''+id+'\',\'stage\',this.value)">'+LD_STAGES.map(function(s){return '<option'+(s===l.stage?' selected':'')+'>'+s+'</option>'}).join('')+'</select></td>'
+  +'<td><input type="date" value="'+esc(l.followUp)+'" style="color:'+(od?'var(--bad)':'inherit')+'" onchange="ldSet(\''+id+'\',\'followUp\',this.value)"></td>'
+  +'<td><input type="number" value="'+esc(l.orderValue)+'" style="width:110px" onchange="ldSet(\''+id+'\',\'orderValue\',this.value)"></td>'
+  +'<td><input value="'+esc(l.notes)+'" style="min-width:200px" onchange="ldSet(\''+id+'\',\'notes\',this.value)"></td></tr>'}).join('')}
+function ldTarget(){return curP()}
+function ldStageIn(p,s){var k=String(s).toLowerCase().replace(/[^a-z]/g,''),A={new:['new'],followup:['followingup','followup','following'],missed:['missed'],contacted:['contact','contacted'],won:['won','closedwon'],lost:['lost','closedlost'],junk:['junk']}[k]||[];
+ var hit=(p.stg||[]).filter(function(x){return A.indexOf(String(x).toLowerCase().replace(/[^a-z]/g,''))>-1})[0];
+ if(hit)return hit;
+ var cw=p.cw||{};if(k==='won'||k==='lost'){var c=(p.stg||[]).filter(function(x){return cw[x]===k})[0];if(c)return c}
+ return (p.stg||[])[0]||''}
+function ldSyncDeal(l){var p=ldTarget();if(!p)return false;var st=ldStageIn(p,l.stage);if(!st)return false;
+ var d=DB.deals.filter(function(x){return x.ldId===l.id})[0];
+ if(!d){d={n:l.name,co:'',ct:l.name,ph:l.phone,v:Number(l.orderValue)||0,s:st,d:'',desc:l.remark,owner:ME(),prods:[],items:[],vend:'',cr:Date.now(),mod:Date.now(),pl:p.id,ldId:l.id};
+  if(isFin(st))d.d=today;DB.deals.push(d);stageLog(d);return true}
+ d.pl=p.id;if(l.orderValue!=='')d.v=Number(l.orderValue)||0;
+ if(d.s!==st){d.s=st;d.mod=Date.now();if(isFin(st))d.d=today;stageLog(d);autoRun(d)}
+ return true}
+function ldSyncAll(){var miss={};(DB.leads||[]).forEach(function(l){if(!ldSyncDeal(l))miss[l.stage]=1});return Object.keys(miss)}
+function ldPipeSet(v){var p=DB.pipes.filter(function(x){return x.id===v})[0];if(!p)return;var n=(DB.leads||[]).length;
+ var rad=function(name,val,label,checked){return '<label class="ck" style="display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);font-size:14px"><input type="radio" name="'+name+'" value="'+val+'"'+(checked?' checked':'')+'> '+label+'</label>'};
+ dlg('Add leads to '+esc(p.n)+'?','<p class="sub" style="margin:0 0 6px">Choose where the leads for this pipeline should come from.</p>'
+  +rad('ldsrc','same','Import same data ('+n+' leads already in the Leads section)',true)+rad('ldsrc','new','New (import a CSV, Excel or Google Sheet file)',false),
+  function(){var c=(document.querySelector('input[name=ldsrc]:checked')||{}).value;
+   if(c==='new'){ldAskSource(v);return false}
+   ldApply(v);return true},'Continue')}
+function ldApply(v){var p=DB.pipes.filter(function(x){return x.id===v})[0];DB.pa=v;STG=DB.stg=curP().stg;ldSyncAll();save();render();toast('Added '+(DB.leads||[]).length+' leads to '+(p?p.n:'the pipeline'))}
+function ldAskSource(v){var p=DB.pipes.filter(function(x){return x.id===v})[0];
+ var rad=function(val,label,checked){return '<label class="ck" style="display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);font-size:14px"><input type="radio" name="ldfrom" value="'+val+'"'+(checked?' checked':'')+'> '+label+'</label>'};
+ dlg('New leads for '+esc(p?p.n:'pipeline')+'',rad('csv','CSV file',true)+rad('xlsx','Excel file (.xlsx or .xls)',false)+rad('gsheet','Google Sheet link',false),
+  function(){var c=(document.querySelector('input[name=ldfrom]:checked')||{}).value;
+   DB.pa=v;STG=DB.stg=curP().stg;
+   if(c==='gsheet'){ldFromGSheet();return true}
+   var f=document.getElementById('ld-file');f.accept=c==='xlsx'?'.xlsx,.xls':'.csv,text/csv';f.click();return true},'Continue')}
+function ldFromGSheet(){var u=prompt('Paste your Google Sheet link. The sheet must be shared as "Anyone with the link can view".');if(!u)return;
+ var m=/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/.exec(u),gid=(/[#&?]gid=(\d+)/.exec(u)||[])[1]||'0';
+ var url=/output=csv/i.test(u)?u.trim():(m?'https://docs.google.com/spreadsheets/d/'+m[1]+'/export?format=csv&gid='+gid:'');
+ if(!url){toast('That is not a Google Sheets link.');return}
+ fetch(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){if(/<html/i.test(t.slice(0,200)))throw new Error('login page');ldImport(t)})
+  .catch(function(){alert('The browser could not read this sheet, so nothing was imported. Download it from Google Sheets as CSV (File > Download > CSV) and choose CSV instead.')})}
+function ldPipeRename(v){var p=ldTarget();v=String(v||'').trim();if(!p||!v)return;p.n=v;save();render()}
+function ldSet(id,f,v){var l=(DB.leads||[]).filter(function(x){return x.id===id})[0];if(!l)return;l[f]=v;
+ if((f==='stage'||f==='orderValue')&&!ldSyncDeal(l))toast('"'+l.stage+'" has no matching stage in the selected pipeline. Rename a pipeline stage to match.');
+ save();render()}
+function ldBody(){var b=$('ld-body');if(b)b.innerHTML=ldRows();var c=$('ld-count');if(c)c.textContent=ldFiltered().length+' of '+(DB.leads||[]).length+' leads'}
+function leadsPage(){var L=DB.leads||[],kp=function(t,v){return '<div class="card" style="min-height:0"><h3>'+t+'</h3><div class="big">'+v+'</div></div>'};
+ var miss=L.filter(function(l){return l.stage==='Missed'}).length,due=L.filter(ldDue).length;
+ return '<div class="bar"><h1>Leads</h1><div><button class="btn" type="button" onclick="document.getElementById(\'ld-file\').click()">Import sheet CSV</button>'
+  +' <input type="file" id="ld-file" accept=".csv,.xlsx,.xls,text/csv" style="display:none" onchange="ldPick(this)"></div></div>'
+  +'<div class="dash" style="margin-bottom:12px">'+kp('Total leads',L.length)+kp('Contacted (YES)',L.filter(function(l){return l.contacted==='YES'}).length)+kp('Missed',miss)+kp('Follow-ups due',due)+'</div>'
+  +'<div class="bar tb"><div class="row"><input id="ld-q" placeholder="Search name, phone, remark" value="'+esc(ldQ)+'" oninput="ldQ=this.value;ldBody()" style="min-width:260px"></div>'
+  +'<span class="sub" id="ld-count">'+ldFiltered().length+' of '+L.length+' leads</span> <label class="sub">Sync to pipeline</label> <select onchange="ldPipeSet(this.value)">'+DB.pipes.map(function(p){return '<option value="'+p.id+'"'+(p.id===ldTarget().id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select> <input value="'+esc(ldTarget().n)+'" onchange="ldPipeRename(this.value)" style="width:170px" aria-label="Pipeline name"></div>'
+  +'<div class="wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Campaign</th><th>Created</th><th>Follow-up remark</th><th>Contacted?</th><th>Stage</th><th>Next follow-up</th><th>Order value (₹)</th><th>Notes</th></tr></thead>'
+  +'<tbody id="ld-body">'+ldRows()+'</tbody></table></div>'}
+
+
+// ---------- Leads view follows the selected pipeline ----------
+var ldSF='';
+function ldItems(){var T=ldTarget(),first=DB.pipes[0].id;
+ return DB.deals.filter(function(d){return (d.pl||first)===T.id}).map(function(d){var l=d.ldId?(DB.leads||[]).filter(function(x){return x.id===d.ldId})[0]:null;
+  return {d:d,l:l,name:d.n||'',phone:d.ph||d.ct||'',campaign:d.co||'',created:l?l.created:(d.cr?new Date(d.cr).toLocaleDateString('en-GB'):''),remark:l?(l.remark||''):'',contacted:l?l.contacted:'',stage:d.s,value:d.v||'',notes:l?(l.notes||''):(d.desc||''),followUp:l?(l.followUp||''):''}})}
+function ldItemsFiltered(){var q=(ldQ||'').trim().toLowerCase();
+ return ldItems().map(function(it,i){it.i=i;return it}).filter(function(it){
+  if(ldSF&&it.stage!==ldSF)return false;
+  return !q||(it.name+' '+it.phone+' '+it.campaign+' '+it.remark+' '+it.notes).toLowerCase().indexOf(q)>-1})}
+function ldRows(){var T=ldTarget(),list=ldItemsFiltered();
+ if(!list.length)return '<tr><td colspan="10" class="empty">No deals in '+esc(T.n)+(ldSF?' at stage '+esc(ldSF):'')+' yet. Use Import sheet CSV, or pick another pipeline.</td></tr>';
+ var today=new Date().toLocaleDateString('en-CA');
+ return list.map(function(it){var od=it.followUp&&it.followUp<today&&!isFin(it.stage);
+  return '<tr><td><b>'+esc(it.name)+'</b></td>'
+  +'<td>'+(it.phone?'+'+esc(it.phone)+' <a class="link" href="https://wa.me/'+esc(it.phone)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</td>'
+  +'<td>'+esc(it.campaign)+'</td><td>'+esc(it.created)+'</td><td>'+esc(it.remark)+'</td><td>'+esc(it.contacted)+'</td>'
+  +'<td><select onchange="ldItemSet('+it.i+',\'stage\',this.value)">'+T.stg.map(function(s){return '<option'+(s===it.stage?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></td>'
+  +'<td><input type="date" value="'+esc(it.followUp)+'"'+(it.l?'':' disabled')+' style="color:'+(od?'var(--bad)':'inherit')+'" onchange="ldItemSet('+it.i+',\'followUp\',this.value)"></td>'
+  +'<td><input type="number" value="'+esc(it.value)+'" style="width:110px" onchange="ldItemSet('+it.i+',\'value\',this.value)"></td>'
+  +'<td><input value="'+esc(it.notes)+'" style="min-width:200px" onchange="ldItemSet('+it.i+',\'notes\',this.value)"></td></tr>'}).join('')}
+function ldItemSet(i,f,v){var it=ldItems()[i];if(!it)return;var d=it.d,l=it.l;
+ if(f==='stage'){if(v!==d.s){d.s=v;d.mod=Date.now();if(isFin(v))d.d=today;stageLog(d);autoRun(d)}}
+ else if(f==='value')d.v=Number(v)||0;
+ else if(f==='notes'){if(l)l.notes=v;else d.desc=v}
+ else if(f==='followUp'){if(l)l.followUp=v}
+ save();render()}
+function ldBody(){var b=$('ld-body');if(b)b.innerHTML=ldRows();var c=$('ld-count');if(c)c.textContent=ldItemsFiltered().length+' of '+ldItems().length+' deals'}
+function leadsPage(){var T=ldTarget(),all=ldItems(),kp=function(t,v){return '<div class="card" style="min-height:0"><h3>'+t+'</h3><div class="big">'+v+'</div></div>'};
+ var today=new Date().toLocaleDateString('en-CA');
+ var won=all.filter(function(it){return isWonS(it.stage)}).length,lost=all.filter(function(it){return isLostS(it.stage)}).length,due=all.filter(function(it){return it.followUp&&it.followUp<=today&&!isFin(it.stage)}).length;
+ var sf='<select onchange="ldSF=this.value;ldBody()" aria-label="Filter by stage"><option value="">All stages</option>'+T.stg.map(function(s){return '<option'+(s===ldSF?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select>';
+ return '<div class="bar"><h1>Leads</h1><div><button class="btn" type="button" onclick="document.getElementById(\'ld-file\').click()">Import sheet CSV</button>'
+  +' <input type="file" id="ld-file" accept=".csv,.xlsx,.xls,text/csv" style="display:none" onchange="ldPick(this)"></div></div>'
+  +'<div class="dash" style="margin-bottom:12px">'+kp('Deals in '+esc(T.n),all.length)+kp('Won',won)+kp('Lost',lost)+kp('Follow-ups due',due)+'</div>'
+  +'<div class="bar tb"><div class="row"><input id="ld-q" placeholder="Search name, phone, remark" value="'+esc(ldQ)+'" oninput="ldQ=this.value;ldBody()" style="min-width:240px">'+sf+'</div>'
+  +'<span class="sub" id="ld-count">'+ldItemsFiltered().length+' of '+all.length+' deals</span> <label class="sub">Pipeline</label> <select onchange="ldPipeSet(this.value)">'+DB.pipes.map(function(p){return '<option value="'+p.id+'"'+(p.id===T.id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select> <input value="'+esc(T.n)+'" onchange="ldPipeRename(this.value)" style="width:170px" aria-label="Pipeline name"></div>'
+  +'<div class="wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Campaign</th><th>Created</th><th>Remark</th><th>Contacted?</th><th>Stage</th><th>Next follow-up</th><th>Order value (₹)</th><th>Notes</th></tr></thead>'
+  +'<tbody id="ld-body">'+ldRows()+'</tbody></table></div>'}
+
+// ---------- Full CSV columns, stage from a chosen column, re-import updates ----------
+function ldItems(){var T=ldTarget(),first=DB.pipes[0].id;
+ return DB.deals.filter(function(d){return (d.pl||first)===T.id}).map(function(d){var l=d.ldId?(DB.leads||[]).filter(function(x){return x.id===d.ldId})[0]:null;
+  var dt=d.dt?d.dt:(l?{'Lead ID':l.id,'Name':d.n||'','Campaign':l.campaign||'','Created':l.created||'','Phone':d.ph||d.ct||'','Meta remark':l.remark||'','Contacted?':l.contacted||''}:{'Name':d.n||'','Phone':d.ph||d.ct||'','Campaign':d.co||''});
+  return {d:d,l:l,dt:dt,stage:d.s,value:d.v||'',notes:l?(l.notes||''):(d.desc||''),followUp:l?(l.followUp||''):''}})}
+function ldHeaders(){var seen=[];ldItems().forEach(function(it){Object.keys(it.dt).forEach(function(k){if(seen.indexOf(k)<0)seen.push(k)})});return seen}
+function ldItemsFiltered(){var q=(ldQ||'').trim().toLowerCase();
+ return ldItems().map(function(it,i){it.i=i;return it}).filter(function(it){
+  if(ldSF&&it.stage!==ldSF)return false;
+  return !q||(Object.keys(it.dt).map(function(k){return it.dt[k]}).join(' ')+' '+it.notes).toLowerCase().indexOf(q)>-1})}
+function ldRows(){var T=ldTarget(),list=ldItemsFiltered(),H=ldHeaders(),span=H.length+4;
+ if(!list.length)return '<tr><td colspan="'+span+'" class="empty">No deals in '+esc(T.n)+(ldSF?' at stage '+esc(ldSF):'')+' yet. Use Import sheet CSV, or pick another pipeline.</td></tr>';
+ var today=new Date().toLocaleDateString('en-CA');
+ return list.map(function(it){var od=it.followUp&&it.followUp<today&&!isFin(it.stage),id=it.i;
+  return '<tr>'+H.map(function(k){return '<td>'+esc(it.dt[k]||'')+'</td>'}).join('')
+  +'<td><select onchange="ldItemSet('+id+',\'stage\',this.value)">'+T.stg.map(function(s){return '<option'+(s===it.stage?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></td>'
+  +'<td><input type="date" value="'+esc(it.followUp)+'"'+(it.l?'':' disabled')+' style="color:'+(od?'var(--bad)':'inherit')+'" onchange="ldItemSet('+id+',\'followUp\',this.value)"></td>'
+  +'<td><input type="number" value="'+esc(it.value)+'" style="width:110px" onchange="ldItemSet('+id+',\'value\',this.value)"></td>'
+  +'<td><input value="'+esc(it.notes)+'" style="min-width:200px" onchange="ldItemSet('+id+',\'notes\',this.value)"></td></tr>'}).join('')}
+function ldItemSet(i,f,v){var it=ldItems()[i];if(!it)return;var d=it.d,l=it.l;
+ if(f==='stage'){if(v!==d.s){d.s=v;d.mod=Date.now();if(isFin(v))d.d=today;stageLog(d);autoRun(d)}if(d.sc&&d.dt)d.dt[d.sc]=v}
+ else if(f==='value')d.v=Number(v)||0;
+ else if(f==='notes'){if(l)l.notes=v;else d.desc=v}
+ else if(f==='followUp'){if(l)l.followUp=v}
+ save();render()}
+function ldMapApply(m){var rows=ldPend||[],p=curP(),add=0,upd=0,skip=0;if(rows.length<2)return;var h=rows[0].map(function(x){return String(x).trim()});
+ var col=function(v){return v===''||v==null?-1:+v};var sc=col(m.s),pc=col(m.p);
+ var byName={};DB.deals.forEach(function(d){if((d.pl||DB.pipes[0].id)===p.id)byName[String(d.n).toLowerCase()]=d});
+ rows.slice(1).forEach(function(r){var g=function(i){return i<0?'':String(r[i]||'').trim()};
+  var name=g(col(m.n));if(!name){skip++;return}
+  var dt={};h.forEach(function(k,i){if(k)dt[k]=g(i)});
+  var sv=g(sc).toLowerCase().replace(/[^a-z]/g,'');
+  var exact=sv?(p.stg||[]).filter(function(x){return String(x).toLowerCase().replace(/[^a-z]/g,'')===sv})[0]:'';
+  var st=exact||(sc>=0&&g(sc)?ldStageIn(p,g(sc)):'')||(p.stg||[])[0]||'';
+  var ex=byName[name.toLowerCase()];
+  if(ex){if(sc>=0&&st&&st!==ex.s){ex.s=st;ex.mod=Date.now();if(isFin(st))ex.d=today;stageLog(ex);autoRun(ex)}
+   ex.dt=dt;if(sc>=0)ex.sc=h[sc];if(pc>=0)ex.ph=g(pc);upd++;return}
+  var d={n:name,co:'',ct:name,ph:String(g(pc)||'').replace(/^p:/i,''),v:0,s:st,d:'',desc:'',owner:ME(),prods:[],items:[],vend:'',cr:Date.now(),mod:Date.now(),pl:p.id,dt:dt,sc:sc>=0?h[sc]:'',src:ldCurSrc||''};
+  if(isFin(d.s))d.d=today;DB.deals.push(d);byName[name.toLowerCase()]=d;stageLog(d);add++});
+ ldPend=null;save();render();toast('Added '+add+', updated '+upd+' deal(s) in '+p.n+(skip?' ('+skip+' skipped: no name)':''))}
+function leadsPage(){var T=ldTarget(),all=ldItems(),H=ldHeaders(),kp=function(t,v){return '<div class="card" style="min-height:0"><h3>'+t+'</h3><div class="big">'+v+'</div></div>'};
+ var today=new Date().toLocaleDateString('en-CA');
+ var won=all.filter(function(it){return isWonS(it.stage)}).length,lost=all.filter(function(it){return isLostS(it.stage)}).length,due=all.filter(function(it){return it.followUp&&it.followUp<=today&&!isFin(it.stage)}).length;
+ var sf='<select onchange="ldSF=this.value;ldBody()" aria-label="Filter by stage"><option value="">All stages</option>'+T.stg.map(function(s){return '<option'+(s===ldSF?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select>';
+ return '<div class="bar"><h1>Leads</h1><div><button class="btn ghost" type="button" onclick="ldAddDialog()">+ Add lead</button> <button class="btn ghost" type="button" onclick="ldSheetRefresh()">Refresh from Google Sheet</button> <button class="btn ghost" type="button" onclick="ldSheetSetup()" aria-label="Google Sheet link settings">Sheet link</button> <button class="btn ghost" type="button" onclick="ldClearImported()">Clear imported leads</button> <button class="btn" type="button" onclick="document.getElementById(\'ld-file\').click()">Import sheet CSV</button>'
+  +' <input type="file" id="ld-file" accept=".csv,.xlsx,.xls,text/csv" style="display:none" onchange="ldPick(this)"></div></div>'
+  +'<div class="dash" style="margin-bottom:12px">'+kp('Deals in '+esc(T.n),all.length)+kp('Won',won)+kp('Lost',lost)+kp('Follow-ups due',due)+'</div>'
+  +'<div class="bar tb"><div class="row"><input id="ld-q" placeholder="Search any column" value="'+esc(ldQ)+'" oninput="ldQ=this.value;ldBody()" style="min-width:240px">'+sf+'</div>'
+  +'<span class="sub" id="ld-count">'+ldItemsFiltered().length+' of '+all.length+' deals</span> <label class="sub">Pipeline</label> <select onchange="ldPipeSet(this.value)">'+DB.pipes.map(function(p){return '<option value="'+p.id+'"'+(p.id===T.id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select> <input value="'+esc(T.n)+'" onchange="ldPipeRename(this.value)" style="width:170px" aria-label="Pipeline name"></div>'
+  +'<div class="wrap"><table><thead><tr>'+H.map(function(k){return '<th>'+esc(k)+'</th>'}).join('')+'<th>Stage</th><th>Next follow-up</th><th>Order value (₹)</th><th>Notes</th></tr></thead>'
+  +'<tbody id="ld-body">'+ldRows()+'</tbody></table></div>'}
+
+// ---------- Import everything; choose the stage column per pipeline ----------
+function ldAutoImport(rows){ldPend=rows;var h=rows[0].map(function(x){return String(x).trim().toLowerCase()});
+ var nm=h.findIndex(function(x){return /^(full_?name|name)$/.test(x)});if(nm<0)nm=h.findIndex(function(x){return /name/.test(x)&&!/^ad_|adset|campaign|form_|page/.test(x)});if(nm<0)nm=0;
+ var ph=h.findIndex(function(x){return /phone/.test(x)});
+ ldMapApply({n:String(nm),s:'',p:ph<0?'':String(ph)});
+ var p=curP();if(p.sc){ldApplyStageCol(p);save();render()}}
+function ldApplyStageCol(p){if(!p||!p.sc)return 0;var n=0;
+ DB.deals.forEach(function(d){if((d.pl||DB.pipes[0].id)!==p.id||!d.dt||!Object.prototype.hasOwnProperty.call(d.dt,p.sc))return;
+  var v=String(d.dt[p.sc]||'');var sv=v.toLowerCase().replace(/[^a-z]/g,'');
+  var exact=sv?(p.stg||[]).filter(function(x){return String(x).toLowerCase().replace(/[^a-z]/g,'')===sv})[0]:'';
+  var st=exact||ldStageIn(p,v)||(p.stg||[])[0];
+  d.sc=p.sc;if(st&&st!==d.s){d.s=st;d.mod=Date.now();if(isFin(st))d.d=today;stageLog(d);autoRun(d);n++}});
+ return n}
+function ldStageColDialog(id){var p=DB.pipes.filter(function(x){return x.id===id})[0];if(!p)return;
+ var H=[];DB.deals.forEach(function(d){if((d.pl||DB.pipes[0].id)===p.id&&d.dt)Object.keys(d.dt).forEach(function(k){if(H.indexOf(k)<0)H.push(k)})});
+ if(!H.length){toast('Import a file into this pipeline first.');return}
+ dlg('Stage from column: '+esc(p.n),'<label for="f-sc" style="display:block;margin:0 0 4px;color:var(--mute);font-size:12px">Column that sets each deal\'s stage. Values must match the stage names.</label>'
+  +'<select id="f-sc" style="width:100%"><option value="">(none, keep stages as set)</option>'+H.map(function(k){return '<option'+(k===p.sc?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'</select>',
+  function(){var v=$('f-sc').value;p.sc=v||'';var n=ldApplyStageCol(p);save();render();toast(v?('Stages set from "'+v+'" ('+n+' changed)'):'Stage column cleared');return true},'Save')}
+
+// ---------- Contacts follow the lead names and numbers ----------
+function ldSyncContacts(){DB.contacts=DB.contacts||[];var dig=function(x){return String(x||'').replace(/\D/g,'')};var keepC=[];
+ DB.deals.forEach(function(d){
+  if(!d.dt&&!d.ldId)return;
+  var dt=d.dt||{},pick=function(re){var k=Object.keys(dt).filter(function(x){return re.test(x)})[0];return k?String(dt[k]||'').trim():''};
+  var realName=pick(/^(full_?name|name)$/i)||pick(/^(?!ad_|adset|campaign|form_|page).*name/i)||(d.ldId?String(d.ct||'').trim():''),email=pick(/e-?mail/i),ph=dig(d.ph||(d.ldId?d.ct:''));
+  if(!realName&&!email&&!ph)return;
+  var nm=realName||email||ph;
+  var c=ph?DB.contacts.filter(function(x){return dig(x.ph)===ph})[0]:DB.contacts.filter(function(x){return x.src==='leads'&&x.n===nm})[0];
+  if(c){if(c.src==='leads'){c.n=nm;if(ph)c.ph=d.ph||d.ct;if(email)c.email=email;c.co=ldCoOf(d)}keepC.push(c);return}
+  c={n:nm,co:ldCoOf(d),ph:d.ph||'',email:email,d:new Date().toLocaleDateString('en-CA'),src:'leads'};DB.contacts.push(c);keepC.push(c)});
+ DB.contacts=DB.contacts.filter(function(c){return c.src!=='leads'||keepC.indexOf(c)>-1})}
+var ldSaveBase=save;
+save=function(){try{ldSyncCompanies();ldSyncContacts()}catch(e){}ldSaveBase()};
+DB.deals.forEach(function(d){if(d.phMig||!(d.dt||d.ldId))return;d.phMig=1;if(!d.ph&&/^[\d+\s()-]{6,}$/.test(String(d.ct||''))){d.ph=d.ct;d.ct=d.n}});
+var ldDateish=function(x){return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(String(x||'').trim())};
+DB.contacts=(DB.contacts||[]).filter(function(c){return !(c.src==='leads'&&ldDateish(c.n)&&(!c.ph||ldDateish(c.ph)))});
+if(!DB.coMig2){DB.coMig2=1;var campN={};DB.deals.forEach(function(d){if((d.dt||d.ldId)&&d.co)campN[String(d.co).toLowerCase()]=1});DB.companies=(DB.companies||[]).filter(function(c){return !campN[String(c.n||'').toLowerCase()]});DB.deals.forEach(function(d){if(d.dt||d.ldId)d.co=''})}
+ldSyncCompanies();ldSyncContacts();ldSaveBase();
+
+// ---------- Manual lead entry ----------
+function ldAddDialog(){var T=ldTarget();
+ var f=function(id,label,type){return '<label for="'+id+'" style="display:block;margin:8px 0 2px;color:var(--mute);font-size:12px">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" style="width:100%">'};
+ dlg('Add lead to '+esc(T.n),f('ldn','Name (required)')+f('ldp','Phone')+f('ldc','Campaign')+f('ldr','Meta remark')
+  +'<label for="lds" style="display:block;margin:8px 0 2px;color:var(--mute);font-size:12px">Stage</label><select id="lds" style="width:100%">'+T.stg.map(function(s){return '<option>'+esc(s)+'</option>'}).join('')+'</select>'
+  +f('ldv','Order value (₹)','number')+f('ldf','Next follow-up','date')+f('ldo','Notes'),
+  function(){var nm=$('ldn').value.trim();if(!nm){toast('Enter a name.');return false}
+   var ph=$('ldp').value.replace(/\D/g,''),camp=$('ldc').value.trim(),rem=$('ldr').value.trim(),st=$('lds').value;
+   var d={n:nm,co:'',ct:nm,ph:ph,v:Number($('ldv').value)||0,s:st,d:'',desc:$('ldo').value.trim(),owner:ME(),prods:[],items:[],vend:'',cr:Date.now(),mod:Date.now(),pl:T.id,fu:$('ldf').value||'',dt:{'Name':nm,'Phone':ph,'Campaign':camp,'Meta remark':rem},manual:true};
+   if(isFin(st))d.d=today;DB.deals.push(d);stageLog(d);toast('Lead added to '+T.n);return true},'Add')}
+function ldItems(){var T=ldTarget(),first=DB.pipes[0].id;
+ return DB.deals.filter(function(d){return (d.pl||first)===T.id}).map(function(d){var l=d.ldId?(DB.leads||[]).filter(function(x){return x.id===d.ldId})[0]:null;
+  var dt=d.dt?d.dt:(l?{'Lead ID':l.id,'Name':d.n||'','Campaign':l.campaign||'','Created':l.created||'','Phone':d.ph||d.ct||'','Meta remark':l.remark||'','Contacted?':l.contacted||''}:{'Name':d.n||'','Phone':d.ph||d.ct||'','Campaign':d.co||''});
+  return {d:d,l:l,dt:dt,stage:d.s,value:d.v||'',notes:l?(l.notes||''):(d.desc||''),followUp:l?(l.followUp||''):(d.fu||'')}})}
+function ldRows(){var T=ldTarget(),list=ldItemsFiltered(),H=ldHeaders(),span=H.length+4;
+ if(!list.length)return '<tr><td colspan="'+span+'" class="empty">No deals in '+esc(T.n)+(ldSF?' at stage '+esc(ldSF):'')+' yet. Use + Add lead, Import sheet CSV, or pick another pipeline.</td></tr>';
+ var today=new Date().toLocaleDateString('en-CA');
+ return list.map(function(it){var od=it.followUp&&it.followUp<today&&!isFin(it.stage),id=it.i;
+  return '<tr>'+H.map(function(k){return '<td>'+esc(it.dt[k]||'')+'</td>'}).join('')
+  +'<td><select onchange="ldItemSet('+id+',\'stage\',this.value)">'+T.stg.map(function(s){return '<option'+(s===it.stage?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></td>'
+  +'<td><input type="date" value="'+esc(it.followUp)+'" style="color:'+(od?'var(--bad)':'inherit')+'" onchange="ldItemSet('+id+',\'followUp\',this.value)"></td>'
+  +'<td><input type="number" value="'+esc(it.value)+'" style="width:110px" onchange="ldItemSet('+id+',\'value\',this.value)"></td>'
+  +'<td><input value="'+esc(it.notes)+'" style="min-width:200px" onchange="ldItemSet('+id+',\'notes\',this.value)"></td></tr>'}).join('')}
+function ldItemSet(i,f,v){var it=ldItems()[i];if(!it)return;var d=it.d,l=it.l;
+ if(f==='stage'){if(v!==d.s){d.s=v;d.mod=Date.now();if(isFin(v))d.d=today;stageLog(d);autoRun(d)}if(d.sc&&d.dt)d.dt[d.sc]=v}
+ else if(f==='value')d.v=Number(v)||0;
+ else if(f==='notes'){if(l)l.notes=v;else d.desc=v}
+ else if(f==='followUp'){if(l)l.followUp=v;else d.fu=v}
+ save();render()}
+
+// ---------- Live Google Sheet connection (Apps Script web app) ----------
+function ldSheetMap(){try{var m=JSON.parse(localStorage.getItem('sohlene-sheet-api')||'{}');return m&&typeof m==='object'?m:{}}catch(e){return {}}}
+function ldSheetUrl(){var T=ldTarget();return T?(ldSheetMap()[T.id]||''):''}
+function ldSheetSetup(){
+ dlg('Connect Google Sheet to '+esc(ldTarget().n),'<p class="sub" style="padding:0;margin:0 0 8px">Each pipeline has its own sheet link. Paste the Web app URL for this pipeline\'s sheet.</p><input id="ld-api" type="url" style="width:100%" placeholder="https://script.google.com/macros/s/.../exec?key=..." value="'+esc(ldSheetUrl())+'">',function(){
+  var u=($('ld-api').value||'').trim();if(!/^https:\/\//i.test(u)){toast('Enter a valid https link.');return false}
+  var T0=ldTarget(),isOld=function(d){return (d.pl||DB.pipes[0].id)===T0.id&&d.src&&d.src!==u};
+  var gone=DB.deals.filter(isOld).length;
+  if(gone&&!confirm('This sheet is different from the one linked to '+T0.n+'. Deals imported from the old sheet ('+gone+') will be removed from this pipeline. Continue?'))return false;
+  DB.deals=DB.deals.filter(function(d){return !isOld(d)});
+  try{var m=ldSheetMap();m[T0.id]=u;localStorage.setItem('sohlene-sheet-api',JSON.stringify(m))}catch(e){toast('Could not save the link in this browser.')}
+  save();
+  ldSheetRefresh();return true},'Save & refresh')}
+var ldCurSrc='';
+async function ldSheetRefresh(){
+ var u=ldSheetUrl();if(!u){ldSheetSetup();return}
+ toast('Refreshing from Google Sheet…');
+ try{
+  var r=await fetch(u,{cache:'no-store'});
+  var j=await r.json();
+  if(j.error){toast('Sheet link rejected: '+j.error);return}
+  if(!j.rows||j.rows.length<2){toast('Sheet has no lead rows yet.');return}
+  ldCurSrc=u;try{ldAutoImport(j.rows)}finally{ldCurSrc=''}
+ }catch(e){toast('Could not reach the Google Sheet. Check the link under Sheet link.')}
+}
+
+// ---------- Clear imported leads from the selected pipeline ----------
+function ldClearImported(){
+ var T=ldTarget();
+ var isImp=function(d){return (d.pl||DB.pipes[0].id)===T.id&&!d.manual&&!!(d.dt||d.ldId||d.src)};
+ var n=DB.deals.filter(isImp).length;
+ if(!n){toast('No imported leads in '+T.n+'.');return}
+ if(!confirm('Remove '+n+' imported lead(s) from '+T.n+'? Manual leads stay. You can refresh from the sheet afterwards.'))return;
+ DB.deals=DB.deals.filter(function(d){return !isImp(d)});
+ var dig=function(x){return String(x||'').replace(/\D/g,'')};
+ DB.contacts=(DB.contacts||[]).filter(function(c){
+  if(c.src!=='leads')return true;
+  return DB.deals.some(function(d){return d.n===c.n||(!!dig(c.ph)&&dig(d.ph||d.ct)===dig(c.ph))})});
+ save();render();toast('Removed '+n+' imported lead(s).');
+}
+
+// ---------- Companies come only from a company column in the sheet ----------
+function ldCoOf(d){var dt=d.dt||{};var k=Object.keys(dt).filter(function(x){return /^(company|company_?name|business|organi[sz]ation)$/i.test(x)})[0];return k?String(dt[k]||'').trim():''}
+function ldSyncCompanies(){DB.companies=DB.companies||[];var keep=[];
+ DB.deals.forEach(function(d){
+  if(!d.dt&&!d.ldId)return;
+  var co=ldCoOf(d);d.co=co;if(!co)return;
+  var c=DB.companies.filter(function(x){return String(x.n||'').toLowerCase()===co.toLowerCase()})[0];
+  if(!c){c={n:co,city:'',ph:'',src:'leads'};DB.companies.push(c)}
+  if(c.src==='leads'&&keep.indexOf(c)<0)keep.push(c)});
+ DB.companies=DB.companies.filter(function(c){return c.src!=='leads'||keep.indexOf(c)>-1})}
 </script>
 </body>
 </html>
